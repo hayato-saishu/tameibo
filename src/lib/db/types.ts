@@ -92,6 +92,7 @@ export type ReceiptUpdate = Partial<ReceiptInsert>
 
 export interface FixedIncome {
   id: string
+  user_id: string
   name: string
   amount: number
   start_date: string
@@ -116,6 +117,7 @@ export type FixedIncomeUpdate = Partial<FixedIncomeInsert>
 
 export interface FixedExpense {
   id: string
+  user_id: string
   name: string
   amount: number
   category_id: string | null

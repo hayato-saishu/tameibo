@@ -2,11 +2,19 @@ import { z } from 'zod'
 import type {
   CategoryInsert,
   CategoryKeywordInsert,
-  TransactionInsert,
   ReceiptInsert,
   FixedIncomeInsert,
   FixedExpenseInsert,
 } from './types'
+
+// Transaction schemas live in the dedicated module — re-exported here for
+// backward compatibility so existing consumers don't need to change imports.
+export {
+  transactionInsertSchema,
+  transactionUpdateSchema,
+  validateTransactionInsert,
+  validateTransactionUpdate,
+} from '../schemas/transaction-schema'
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -38,24 +46,6 @@ export const categoryKeywordInsertSchema = z.object({
   keyword: z.string().min(1, 'Keyword must not be empty'),
   category_id: uuid,
 }) satisfies z.ZodType<CategoryKeywordInsert>
-
-// ---------------------------------------------------------------------------
-// transactions
-// ---------------------------------------------------------------------------
-
-export const transactionInsertSchema = z.object({
-  type: z.enum(['income', 'expense']),
-  amount: z
-    .number()
-    .int('Amount must be an integer')
-    .positive('Amount must be greater than 0'),
-  description: z.string().min(1, 'Description must not be empty'),
-  transaction_date: dateString,
-  category_id: uuid.optional().nullable(),
-  receipt_id: uuid.optional().nullable(),
-  source_fixed_income_id: uuid.optional().nullable(),
-  source_fixed_expense_id: uuid.optional().nullable(),
-}) satisfies z.ZodType<TransactionInsert>
 
 // ---------------------------------------------------------------------------
 // receipts
@@ -118,10 +108,6 @@ export function validateCategoryInsert(data: unknown): CategoryInsert {
 
 export function validateCategoryKeywordInsert(data: unknown): CategoryKeywordInsert {
   return categoryKeywordInsertSchema.parse(data)
-}
-
-export function validateTransactionInsert(data: unknown): TransactionInsert {
-  return transactionInsertSchema.parse(data)
 }
 
 export function validateReceiptInsert(data: unknown): ReceiptInsert {
